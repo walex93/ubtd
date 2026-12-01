@@ -1,8 +1,4 @@
 {
-    "policy_groups": [
-        "networking",
-        "content_exchange"
-    ],
-    "policy_version": 16.04,
-    "template": "unconfined"
+    "template": "unconfined",
+    "policy_version": 24.04
 }

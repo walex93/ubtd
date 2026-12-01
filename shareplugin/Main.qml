@@ -1,13 +1,13 @@
 import QtQuick 2.4
 import QtQuick.Layouts 1.1
 import Ubuntu.Components 1.3
-import QtBluetooth 5.4
 import Shareplugin 0.1
 import Ubuntu.Content 1.3
 
 MainView {
     id: root
-    applicationName: "ubtd.mzanetti"
+    applicationName: "ubtd.walex93"
+    Component.onCompleted: i18n.domain = "ubtd.walex93"
 
     width: units.gu(100)
     height: units.gu(75)
@@ -15,64 +15,33 @@ MainView {
     property var fileNames: []
     property bool peerSelected: false
 
+    function formatTransferError() {
+        var base = i18n.tr("Transfer failed.");
+        if (btTransfer.errorCode === "rejected") {
+            return base + "\n" + i18n.tr("Remote device rejected the file or connection dropped.");
+        } else if (btTransfer.errorCode === "not_readable") {
+            return base + "\n" + i18n.tr("Cannot read selected file.");
+        } else if (btTransfer.errorCode === "session_failed") {
+            return base + "\n" + i18n.tr("Could not connect to target Bluetooth device.");
+        }
+        return btTransfer.errorMessage ? (base + "\n" + btTransfer.errorMessage) : base;
+    }
+
     BtTransfer {
-        id: transfer
+        id: btTransfer
     }
 
     Connections {
         target: ContentHub
 
-        onShareRequested: {
+        onShareRequested: function(request) {
             var tmp = []
-            for (var i = 0; i < transfer.items.length; i++) {
-                var filePath = String(transfer.items[i].url).replace('file://', '')
-                print("Should share file", filePath)
-                tmp.push(filePath);
+            for (var i = 0; i < request.items.length; i++) {
+                var raw = String(request.items[i].url).replace(/^file:\/\//, "")
+                var filePath = decodeURIComponent(raw)
+                tmp.push(filePath)
             }
             root.fileNames = tmp
-        }
-    }
-
-    Timer { id: scheduleRestart; interval: 1000; onTriggered: btModel.running = true; }
-
-    BluetoothDiscoveryModel {
-        id: btModel
-        property bool continuousDiscovery: true
-        onContinuousDiscoveryChanged: {
-            if (continuousDiscovery && !running) {
-                running = true;
-            } else if (!continuousDiscovery && running) {
-                running = false;
-            }
-        }
-
-        // Workaround for width not being set when we start the animation
-        Component.onCompleted: scheduleRestart.start()
-        running: false
-
-        onRunningChanged: {
-            if (!running && continuousDiscovery) {
-                scheduleRestart.start()
-            }
-        }
-
-        discoveryMode: BluetoothDiscoveryModel.DeviceDiscovery
-        onDiscoveryModeChanged: console.log("Discovery mode: " + discoveryMode)
-        onServiceDiscovered: console.log("Found new service " + service.deviceAddress + " " + service.deviceName + " " + service.serviceName);
-        onDeviceDiscovered: console.log("New device: " + device)
-        onErrorChanged: {
-            switch (btModel.error) {
-            case BluetoothDiscoveryModel.PoweredOffError:
-                console.log("Error: Bluetooth device not turned on"); break;
-            case BluetoothDiscoveryModel.InputOutputError:
-                console.log("Error: Bluetooth I/O Error"); break;
-            case BluetoothDiscoveryModel.InvalidBluetoothAdapterError:
-                console.log("Error: Invalid Bluetooth Adapter Error"); break;
-            case BluetoothDiscoveryModel.NoError:
-                break;
-            default:
-                console.log("Error: Unknown Error"); break;
-            }
         }
     }
 
@@ -85,53 +54,18 @@ MainView {
                     iconName: "close"
                     onTriggered: Qt.quit()
                 }
-
             ]
-        }
-
-        Rectangle {
-            id: progressBar
-            anchors {
-                left: parent.left; top: parent.top; right: parent.right; topMargin: page.header.height
-            }
-            height: units.dp(5)
-            visible: btModel.running
-            Rectangle {
-                id: progressElement
-                width: parent.width / 3
-                height: parent.height
-                color: UbuntuColors.blue
-            }
-            property int targetX: page.width - progressElement.width
-            onTargetXChanged: {
-                if (visible) {
-                    inquiryAnimation.restart()
+            trailingActionBar.actions: [
+                Action {
+                    iconName: "reload"
+                    onTriggered: btTransfer.refreshDevices()
                 }
-            }
-            SequentialAnimation {
-                id: inquiryAnimation
-                loops: Animation.Infinite
-                running: progressBar.visible
-                NumberAnimation {
-                    target: progressElement
-                    duration: 2000
-                    property: "x"
-                    from: 0
-                    to: progressBar.targetX
-                }
-                NumberAnimation {
-                    target: progressElement
-                    property: "x"
-                    duration: 2000
-                    from: progressBar.targetX
-                    to: 0
-                }
-            }
+            ]
         }
 
         GridLayout {
             anchors.fill: parent
-            anchors.topMargin: page.header.height + progressBar.height
+            anchors.topMargin: page.header.height
             columns: width > height ? 2 : 1
 
             Item {
@@ -139,7 +73,7 @@ MainView {
                 Layout.fillHeight: true
                 GridLayout {
                     anchors.fill: parent
-                    columns: Math.ceil(Math.sqrt(root.fileNames.length))
+                    columns: Math.ceil(Math.sqrt(Math.max(1, root.fileNames.length)))
 
                     Repeater {
                         model: root.fileNames
@@ -152,92 +86,32 @@ MainView {
                                 anchors.margins: units.gu(2)
                                 aspect: UbuntuShape.DropShadow
                                 sourceFillMode: Image.PreserveAspectCrop
+                                visible: transferredImage.status === Image.Ready
                                 source: Image {
                                     id: transferredImage
                                     source: "file://" + modelData
                                 }
                             }
 
-                            Icon {
-                                anchors.fill: parent
-                                anchors.margins: units.gu(2)
-                                visible: transferredImage.status === Image.Error
-                                name: {
-                                    var extension = modelData.split(".").pop()
-                                    switch(extension) {
-                                    case "pdf":
-                                        return "application-pdf-symbolic";
-                                    case "tar":
-                                    case "gz":
-                                    case "gzip":
-                                    case "zip":
-                                    case "xz":
-                                        return "application-x-archive-symbolic";
-                                    case "mp3":
-                                    case "ogg":
-                                    case "wav":
-                                    case "flac":
-                                        return "audio-x-generic-symbolic";
-                                    case "jpg":
-                                    case "gif":
-                                    case "jpeg":
-                                    case "png":
-                                    case "webp":
-                                        return "image-x-generic-symbolic";
-                                    case "click":
-                                    case "deb":
-                                        return "package-x-generic-symbolic";
-                                    case "txt":
-                                        return "text-generic-symbolic";
-                                    case "mp4":
-                                    case "mkv":
-                                    case "avi":
-                                    case "mpeg":
-                                    case "mpg":
-                                        return "video-x-generic-symbolic";
-                                    default:
-                                        return "empty-symbolic";
-                                    }
-                                }
-                            }
-
-                            Rectangle {
+                            ColumnLayout {
                                 anchors.centerIn: parent
-                                color: "white"
-                                border.width: units.dp(2)
-                                border.color: UbuntuColors.blue
-                                radius: width / 2
-                                height: units.gu(8)
-                                width: height
-                                visible: isInProgress || isDone || isError
-
-                                property bool isInProgress: transfer.currentFile === modelData
-                                property bool isDone: false
-                                property bool isError: false
-                                onIsInProgressChanged: {
-                                    print("isinprogresschanged:", isInProgress, transfer.error)
-                                    if (!isInProgress) {
-                                        isDone = !transfer.error;
-                                        isError = !!transfer.error
-                                    }
-                                }
-
-                                ActivityIndicator {
-                                    anchors.centerIn: parent
-                                    visible: running
-                                    running: !transfer.finished && transfer.progress > 0 && !parent.isDone
-                                }
+                                width: parent.width - units.gu(4)
+                                spacing: units.gu(1)
+                                visible: transferredImage.status !== Image.Ready
 
                                 Icon {
-                                    anchors.centerIn: parent
-                                    width: units.gu(6)
-                                    height: width
-                                    name: parent.isDone ? "tick" : "close"
-                                    color: parent.isDone ? UbuntuColors.green : UbuntuColors.red
-                                    visible: parent.isDone || parent.isError
+                                    Layout.alignment: Qt.AlignHCenter
+                                    width: units.gu(8)
+                                    height: units.gu(8)
+                                    name: "document-open-symbolic"
+                                }
+                                Label {
+                                    Layout.fillWidth: true
+                                    horizontalAlignment: Text.AlignHCenter
+                                    wrapMode: Text.WrapAnywhere
+                                    text: modelData.split("/").pop()
                                 }
                             }
-
                         }
                     }
                 }
@@ -249,21 +123,21 @@ MainView {
 
                 ListView {
                     anchors.fill: parent
-                    model: btModel
+                    model: btTransfer.pairedDevices
                     visible: !root.peerSelected
                     clip: true
 
                     delegate: ListItem {
                         ListItemLayout {
-                            title.text: (deviceName ? deviceName : name)
+                            title.text: modelData.name
+                            subtitle.text: modelData.address
                         }
 
                         onClicked: {
-                            btModel.continuousDiscovery = false;
                             for (var i = 0; i < root.fileNames.length; i++) {
-                                transfer.sendFile(remoteAddress, root.fileNames[i])
+                                btTransfer.sendFile(modelData.address, root.fileNames[i])
                             }
-                            root.peerSelected = true;
+                            root.peerSelected = true
                         }
                     }
                 }
@@ -273,32 +147,40 @@ MainView {
                     anchors.centerIn: parent
                     spacing: units.gu(2)
                     visible: root.peerSelected
+
                     Label {
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
-                        text: transfer.error ? "Transfer failed."
-                                : transfer.finished ? (root.fileNames.length == 1 ? "File transferred." : "All files transferred.")
-                                : "Transferring..."
+                        text: {
+                            if (btTransfer.error) return root.formatTransferError();
+                            if (btTransfer.finished) {
+                                return root.fileNames.length == 1
+                                       ? i18n.tr("File transferred.")
+                                       : i18n.tr("All files transferred.");
+                            }
+                            if (btTransfer.totalFiles > 1) {
+                                return i18n.tr("Sending file %1 of %2...").arg(btTransfer.currentFileIndex).arg(btTransfer.totalFiles);
+                            }
+                            return i18n.tr("Transferring...");
+                        }
                         fontSize: "large"
                     }
 
                     ProgressBar {
                         Layout.fillWidth: true
-                        value: transfer.progress
-                        visible: !transfer.finished && !transfer.error
+                        value: btTransfer.progress
+                        visible: !btTransfer.finished && !btTransfer.error
                     }
 
                     Button {
                         Layout.fillWidth: true
                         text: i18n.tr("Close")
-                        color: transfer.error ? UbuntuColors.red : UbuntuColors.green
-                        onClicked: Qt.quit();
-                        visible: transfer.finished || transfer.error
+                        color: btTransfer.error ? UbuntuColors.red : UbuntuColors.green
+                        onClicked: Qt.quit()
+                        visible: btTransfer.finished || btTransfer.error
                     }
                 }
-
             }
         }
     }
 }
-

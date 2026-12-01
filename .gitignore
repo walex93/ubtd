@@ -1,0 +1,8 @@
+build/
+*.click
+*.pro.user
+*.o
+moc_*
+qrc_*
+Makefile
+.qmake.stash

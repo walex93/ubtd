@@ -4,6 +4,7 @@
 #include <QAbstractListModel>
 #include <QDBusConnection>
 #include <QDBusInterface>
+#include <QHash>
 
 #include "transfer.h"
 
@@ -30,10 +31,14 @@ public:
 
 public slots:
     void deleteFile(int index);
+    void acceptTransfer(const QString &path);
+    void rejectTransfer(const QString &path);
+
+signals:
+    void incomingTransferRequest(const QString &path, const QString &fileName, qint64 fileSize);
 
 private slots:
     void newTransfer(const QString &path);
-
     void transferProgress();
     void transferStatusChanged();
 
@@ -43,6 +48,7 @@ private:
     QDBusInterface m_manager;
 
     QList<Transfer*> m_transfers;
+    QHash<QString, Transfer*> m_pendingTransfers;
 };
 
 #endif // OBEXD_H

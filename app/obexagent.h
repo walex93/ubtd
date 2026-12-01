@@ -17,7 +17,8 @@ class ObexAgent : public QObject, protected QDBusContext
 public:
     explicit ObexAgent(QObject *parent = 0);
 
-    void accept(const QString & path, const QString &fileName);
+    void accept(const QString &path, const QString &fileName);
+    void reject(const QString &path);
 
 signals:
     void authorized(const QString &path);

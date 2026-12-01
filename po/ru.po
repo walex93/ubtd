@@ -1,0 +1,109 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ru\n"
+
+msgid "Bluetooth file transfer...."
+msgstr "Передача файлов по Bluetooth"
+
+msgid "Your Ubuntu Touch device is now ready to receive files via Bluetooth..."
+msgstr "Устройство Ubuntu Touch готово к приёму файлов по Bluetooth..."
+
+msgid "Send a file via Bluetooth to your Ubuntu Touch phone. It will appear in the list below."
+msgstr "Отправьте файл по Bluetooth на ваш телефон Ubuntu Touch. Он появится в списке ниже."
+
+msgid "Transfers:"
+msgstr "Передачи:"
+
+msgid "Waiting..."
+msgstr "Ожидание..."
+
+msgid "Transferring..."
+msgstr "Передача..."
+
+msgid "Sending file %1 of %2..."
+msgstr "Отправка файла %1 из %2..."
+
+msgid "Paused"
+msgstr "Пауза"
+
+msgid "Completed (%1)"
+msgstr "Завершено (%1)"
+
+msgid "Failed"
+msgstr "Ошибка"
+
+msgid "Unknown"
+msgstr "Неизвестно"
+
+msgid "Attachment"
+msgstr "Вложение"
+
+msgid "Share via Bluetooth"
+msgstr "Отправить по Bluetooth"
+
+msgid "Transfer failed."
+msgstr "Ошибка передачи."
+
+msgid "Remote device rejected the file or connection dropped."
+msgstr "Принимающее устройство отклонило этот тип файла или разорвало соединение."
+
+msgid "Cannot read selected file."
+msgstr "Не удалось прочитать выбранный файл."
+
+msgid "Could not connect to target Bluetooth device."
+msgstr "Не удалось подключиться к выбранному Bluetooth-устройству."
+
+msgid "File transferred."
+msgstr "Файл передан."
+
+msgid "All files transferred."
+msgstr "Все файлы переданы."
+
+msgid "Close"
+msgstr "Закрыть"
+
+msgid "Incoming Bluetooth file"
+msgstr "Входящий файл по Bluetooth"
+
+msgid "Decline"
+msgstr "Отклонить"
+
+msgid "Accept"
+msgstr "Принять"
+
+msgid "Send file"
+msgstr "Отправить файл"
+
+msgid "Clear selection"
+msgstr "Снять выделение"
+
+msgid "Select files"
+msgstr "Выбор файлов"
+
+msgid "Selected files: %1"
+msgstr "Выбрано файлов: %1"
+
+msgid "No paired Bluetooth devices found"
+msgstr "Сопряжённые Bluetooth-устройства не найдены"
+
+msgid "Downloads"
+msgstr "Загрузки"
+
+msgid "Home"
+msgstr "Домашняя"
+
+msgid "Pictures"
+msgstr "Изображения"
+
+msgid "Documents"
+msgstr "Документы"
+
+msgid "Music"
+msgstr "Музыка"
+
+msgid "Videos"
+msgstr "Видео"
+
+msgid "Folder is empty"
+msgstr "Папка пуста"

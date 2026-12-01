@@ -1,5 +1,5 @@
 {
-    "name": "ubtd.floop2",
+    "name": "ubtd.walex93",
     "description": "Enables sending and receiving files on your Ubuntu Touch device.  Thanks to Michael Zanetti <michael.zanetti@canonical.com> for the original development of this app.",
     "architecture": "@CLICK_ARCH@",
     "title": "Bluetooth File Transfer",
@@ -14,7 +14,7 @@
             "content-hub": "shareplugin/bluetooth-contenthub.json"
         }
     },
-    "version": "0.6",
-    "maintainer": "floop2 <aztecjoe@hotmail.co.uk>",
+    "version": "0.7",
+    "maintainer": "walex93 <walex93@users.noreply.github.com>",
     "framework": "ubuntu-sdk-16.04"
 }

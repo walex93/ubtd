@@ -31,7 +31,7 @@ class ObexAgentAdaptor: public QDBusAbstractAdaptor
     Q_OBJECT
     Q_CLASSINFO("D-Bus Interface", "org.bluez.obex.Agent1")
     Q_CLASSINFO("D-Bus Introspection", ""
-"  <interface name=\"org.openobex.Agent\">\n"
+"  <interface name=\"org.bluez.obex.Agent1\">\n"
 "    <method name=\"Release\">\n"
 "      <annotation value=\"\" name=\"org.freedesktop.DBus.GLib.Async\"/>\n"
 "    </method>\n"
